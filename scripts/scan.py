@@ -5,7 +5,6 @@ import json
 import os
 from pathlib import Path
 import stat
-import sys
 
 
 def emit(kind, **values):
@@ -91,6 +90,7 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--min-gib", type=float, default=1)
     args = parser.parse_args()
-    if args.min_gib < 0 or not args.root.is_dir() or args.root.is_symlink():
+    if (args.min_gib < 0 or not args.root.is_dir() or args.root.is_symlink()
+            or getattr(args.root.lstat(), "st_file_attributes", 0) & 1024):
         parser.error("expected a directory and a nonnegative threshold")
     scan(args.root.resolve(), args.min_gib * 2**30)
